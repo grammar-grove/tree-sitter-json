@@ -9,96 +9,53 @@
 // @ts-check
 
 module.exports = grammar({
-  name: 'json',
+  name: "json",
 
-  extras: $ => [
-    /\s/,
-    $.comment,
-  ],
+  extras: ($) => [/\s/, $.comment],
 
-  supertypes: $ => [
-    $._value,
-  ],
+  supertypes: ($) => [$._value],
 
   rules: {
-    document: $ => repeat($._value),
+    document: ($) => repeat($._value),
 
-    _value: $ => choice(
-      $.object,
-      $.array,
-      $.number,
-      $.string,
-      $.true,
-      $.false,
-      $.null,
-    ),
+    _value: ($) => choice($.object, $.array, $.number, $.string, $.true, $.false, $.null),
 
-    object: $ => seq(
-      '{', commaSep($.pair), '}',
-    ),
+    object: ($) => seq("{", commaSep($.pair), "}"),
 
-    pair: $ => seq(
-      field('key', $.string),
-      ':',
-      field('value', $._value),
-    ),
+    pair: ($) => seq(field("key", $.string), ":", field("value", $._value)),
 
-    array: $ => seq(
-      '[', commaSep($._value), ']',
-    ),
+    array: ($) => seq("[", commaSep($._value), "]"),
 
-    string: $ => choice(
-      seq('"', '"'),
-      seq('"', $._string_content, '"'),
-    ),
+    string: ($) => choice(seq('"', '"'), seq('"', $._string_content, '"')),
 
-    _string_content: $ => repeat1(choice(
-      $.string_content,
-      $.escape_sequence,
-    )),
+    _string_content: ($) => repeat1(choice($.string_content, $.escape_sequence)),
 
-    string_content: _ => token.immediate(prec(1, /[^\\"\n]+/)),
+    string_content: (_) => token.immediate(prec(1, /[^\\"\n]+/)),
 
-    escape_sequence: _ => token.immediate(seq(
-      '\\',
-      /(\"|\\|\/|b|f|n|r|t|u[a-fA-F0-9]{4})/,
-    )),
+    escape_sequence: (_) => token.immediate(seq("\\", /(\"|\\|\/|b|f|n|r|t|u[a-fA-F0-9]{4})/)),
 
-    number: _ => {
+    number: (_) => {
       const decimalDigits = /\d+/;
-      const signedInteger = seq(optional(choice('-', '+')), decimalDigits);
-      const exponentPart = seq(choice('e', 'E'), signedInteger);
+      const signedInteger = seq(optional(choice("-", "+")), decimalDigits);
+      const exponentPart = seq(choice("e", "E"), signedInteger);
 
-      const decimalIntegerLiteral = seq(
-        optional('-'),
-        choice(
-          '0',
-          seq(/[1-9]/, optional(decimalDigits)),
-        ),
-      );
+      const decimalIntegerLiteral = seq(optional("-"), choice("0", seq(/[1-9]/, optional(decimalDigits))));
 
       const decimalLiteral = choice(
-        seq(decimalIntegerLiteral, '.', optional(decimalDigits), optional(exponentPart)),
+        seq(decimalIntegerLiteral, ".", optional(decimalDigits), optional(exponentPart)),
         seq(decimalIntegerLiteral, optional(exponentPart)),
       );
 
       return token(decimalLiteral);
     },
 
-    true: _ => 'true',
+    true: (_) => "true",
 
-    false: _ => 'false',
+    false: (_) => "false",
 
-    null: _ => 'null',
+    null: (_) => "null",
 
-    comment: _ => token(choice(
-      seq('//', /.*/),
-      seq(
-        '/*',
-        /[^*]*\*+([^/*][^*]*\*+)*/,
-        '/',
-      ),
-    )),
+    comment: (_) => token(choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"))),
   },
 });
 
@@ -110,7 +67,7 @@ module.exports = grammar({
  * @returns {SeqRule}
  */
 function commaSep1(rule) {
-  return seq(rule, repeat(seq(',', rule)));
+  return seq(rule, repeat(seq(",", rule)));
 }
 
 /**
